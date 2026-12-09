@@ -25,4 +25,9 @@
         <item name="subtitleTextColor">@color/oscardo_gold_light</item>
         <item name="background">@color/oscardo_navy_dark</item>
     </style>
+
+    <!-- Pertemuan 14: Style shape melingkar untuk avatar foto profil -->
+    <style name="CircleImageViewStyle">
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

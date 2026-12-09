@@ -21,13 +21,16 @@
             android:backgroundTint="@color/oscardo_gold_primary"
             android:padding="3dp">
 
-            <ImageView
+            <!-- Pertemuan 14: ShapeableImageView dengan id img_profile_photo & bentuk bulat -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/img_profile_photo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@color/oscardo_navy_dark"
                 android:contentDescription="@string/dev_name"
                 android:padding="16dp"
                 android:src="@drawable/ic_profile"
+                app:shapeAppearanceOverlay="@style/CircleImageViewStyle"
                 app:tint="@color/oscardo_gold_bright" />
         </FrameLayout>
 
@@ -49,6 +52,20 @@
             android:text="@string/dev_nim"
             android:textColor="@color/oscardo_gold_light"
             android:textSize="15sp" />
+
+        <!-- Pertemuan 14: Tombol Ambil Foto Profil -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_take_photo"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/oscardo_gold_primary"
+            android:paddingHorizontal="16dp"
+            android:text="📷 Ambil Foto Profil"
+            android:textColor="@color/oscardo_navy_dark"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="10dp" />
 
         <!-- Info Box (Image 4) -->
         <com.google.android.material.card.MaterialCardView

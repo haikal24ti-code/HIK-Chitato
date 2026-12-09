@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pertemuan 14: Konfigurasi FileProvider untuk akses file foto kamera -->
+<paths>
+    <files-path name="photos" path="photos/" />
+    <cache-path name="cache_photos" path="." />
+</paths>

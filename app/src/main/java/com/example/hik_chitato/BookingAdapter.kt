@@ -7,11 +7,13 @@ import com.example.hik_chitato.data.model.Booking
 import com.example.hik_chitato.data.model.SalonService
 import com.example.hik_chitato.databinding.ItemBookingBinding
 
+/* Pertemuan 14: BookingAdapter dengan callback onQrClick */
 class BookingAdapter(
     private var bookingList: List<Booking>,
     private var serviceMap: Map<Long, SalonService> = emptyMap(),
     private val onEditClick: (Booking) -> Unit,
-    private val onDeleteClick: (Booking) -> Unit
+    private val onDeleteClick: (Booking) -> Unit,
+    private val onQrClick: (Booking) -> Unit
 ) : RecyclerView.Adapter<BookingAdapter.BookingViewHolder>() {
 
     inner class BookingViewHolder(val binding: ItemBookingBinding) :
@@ -34,6 +36,11 @@ class BookingAdapter(
         holder.binding.tvBookingStatus.text = item.status
         holder.binding.tvBookingDatetime.text = "📅 ${item.bookingDate} | ⏰ ${item.bookingTime}"
         holder.binding.tvBookingNotes.text = if (!item.notes.isNullOrEmpty()) "Catatan: ${item.notes}" else "Catatan: -"
+
+        // Pertemuan 14: Tombol QR Code
+        holder.binding.btnQrBooking.setOnClickListener {
+            onQrClick(item)
+        }
 
         holder.binding.btnEditBooking.setOnClickListener {
             onEditClick(item)

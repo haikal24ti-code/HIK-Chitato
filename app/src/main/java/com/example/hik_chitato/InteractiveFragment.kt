@@ -4,18 +4,22 @@ import android.R
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
-import android.text.InputType
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,6 +31,8 @@ import com.example.hik_chitato.data.repository.SalonServiceRepository
 import com.example.hik_chitato.databinding.FragmentInteractiveBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,6 +49,7 @@ class InteractiveFragment : Fragment() {
 
     private lateinit var bookingAdapter: BookingAdapter
     private var availableServices: List<SalonService> = emptyList()
+    private var currentServiceMap: Map<Long, SalonService> = emptyMap()
     private var userBookings: List<Booking> = emptyList()
 
     override fun onCreateView(
@@ -102,11 +109,13 @@ class InteractiveFragment : Fragment() {
     }
 
     private fun setupBookingRecyclerView() {
+        // Pertemuan 14: Sambungkan callback onQrClick
         bookingAdapter = BookingAdapter(
             bookingList = emptyList(),
             serviceMap = emptyMap(),
             onEditClick = { booking -> showEditBookingDialog(booking) },
-            onDeleteClick = { booking -> confirmDeleteBooking(booking) }
+            onDeleteClick = { booking -> confirmDeleteBooking(booking) },
+            onQrClick = { booking -> showQrBookingDialog(booking) }
         )
         binding.rvBookings.layoutManager = LinearLayoutManager(requireContext())
         binding.rvBookings.adapter = bookingAdapter
@@ -126,12 +135,12 @@ class InteractiveFragment : Fragment() {
 
             withContext(Dispatchers.Main) {
                 availableServices = servicesResult.getOrDefault(emptyList())
-                val serviceMap = availableServices.mapNotNull { s -> s.id?.let { id -> id to s } }.toMap()
+                currentServiceMap = availableServices.mapNotNull { s -> s.id?.let { id -> id to s } }.toMap()
 
                 bookingsResult.fold(
                     onSuccess = { list ->
                         userBookings = list
-                        bookingAdapter.updateData(userBookings, serviceMap)
+                        bookingAdapter.updateData(userBookings, currentServiceMap)
                         val isEmpty = userBookings.isEmpty()
                         binding.tvEmptyBookings.visibility = if (isEmpty) View.VISIBLE else View.GONE
                         if (isEmpty) {
@@ -143,6 +152,69 @@ class InteractiveFragment : Fragment() {
                     }
                 )
             }
+        }
+    }
+
+    // Pertemuan 14: Dialog Generator QR Code Booking
+    private fun showQrBookingDialog(booking: Booking) {
+        val bookingId = booking.id
+        if (bookingId == null) {
+            Toast.makeText(requireContext(), "ID booking tidak valid untuk membuat QR Code!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val qrContent = "OSCARDO|BOOKING|$bookingId"
+        val qrBitmap = generateQrBitmap(qrContent, 600, 600)
+        if (qrBitmap == null) {
+            Toast.makeText(requireContext(), "Gagal membuat QR Code!", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val serviceName = currentServiceMap[booking.serviceId]?.name ?: "Layanan #${booking.serviceId}"
+
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(40, 30, 40, 20)
+        }
+
+        val imgQr = ImageView(requireContext()).apply {
+            val sizePx = (240 * resources.displayMetrics.density).toInt()
+            layoutParams = LinearLayout.LayoutParams(sizePx, sizePx).apply {
+                bottomMargin = (16 * resources.displayMetrics.density).toInt()
+            }
+            setBackgroundColor(Color.WHITE)
+            val padPx = (12 * resources.displayMetrics.density).toInt()
+            setPadding(padPx, padPx, padPx, padPx)
+            setImageBitmap(qrBitmap)
+        }
+
+        val tvDetails = TextView(requireContext()).apply {
+            text = "Layanan: $serviceName\nTanggal: ${booking.bookingDate}\nJam: ${booking.bookingTime}\nStatus: ${booking.status}"
+            setTextColor(ContextCompat.getColor(requireContext(), com.example.hik_chitato.R.color.oscardo_text_dark))
+            textSize = 14f
+            gravity = Gravity.CENTER
+        }
+
+        layout.addView(imgQr)
+        layout.addView(tvDetails)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("QR Code Booking #${bookingId}")
+            .setView(layout)
+            .setPositiveButton("Tutup") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    // Pertemuan 14: Membuat Bitmap QR Code menggunakan ZXing BarcodeEncoder (Hitam di atas Putih)
+    private fun generateQrBitmap(content: String, width: Int, height: Int): Bitmap? {
+        return try {
+            val barcodeEncoder = BarcodeEncoder()
+            barcodeEncoder.encodeBitmap(content, BarcodeFormat.QR_CODE, width, height)
+        } catch (e: Exception) {
+            null
         }
     }
 

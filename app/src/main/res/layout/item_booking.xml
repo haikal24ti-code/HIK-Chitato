@@ -63,19 +63,34 @@
             android:textColor="@color/white"
             android:textSize="12sp" />
 
+        <!-- Pertemuan 14: Baris tombol aksi (QR, Edit, Hapus) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:gravity="end"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_qr_booking"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:paddingHorizontal="10dp"
+                android:text="QR"
+                android:textColor="@color/oscardo_gold_bright"
+                android:textSize="12sp"
+                app:cornerRadius="8dp"
+                app:strokeColor="@color/oscardo_gold_primary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_edit_booking"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
+                android:paddingHorizontal="10dp"
                 android:text="Edit"
                 android:textColor="@color/oscardo_gold_bright"
                 android:textSize="12sp"
@@ -86,6 +101,7 @@
                 android:id="@+id/btn_delete_booking"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
+                android:paddingHorizontal="10dp"
                 android:backgroundTint="@color/oscardo_red_logout"
                 android:text="Hapus"
                 android:textColor="@color/white"
